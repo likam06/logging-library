@@ -9,7 +9,7 @@ public class Logger
     private Formatter formatter;
 
     //stores the sink used by this logger
-    private ConsoleSink sink;
+    private Sink sink;
 
     //shared settings for all logger objects
     private static LogLevel level = LogLevel.TRACE;
@@ -17,20 +17,14 @@ public class Logger
 
 
     //initializes a logger with an existing formatter and sink
-    public Logger(string name, Formatter formatter, ConsoleSink sink)
+   public Logger(string name, Formatter formatter, Sink sink)
     {
         this.name = name;
         this.formatter = formatter;
         this.sink = sink;
     }
     //initializes a logger with its own formatter and sink
-    public Logger(string name)
-    {
-        this.name = name;
-        this.formatter = new Formatter();
-        this.sink = new ConsoleSink();
-    }
-
+   
     //changes the minimum level of messages to display
     public static void SetLevel(LogLevel newLevel)
     {

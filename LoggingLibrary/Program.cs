@@ -2,6 +2,16 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+//tests console and file logging
+Sink testMultiSink = new MultiSink(new List<Sink>
+{
+    new ConsoleSink(),
+    new FileSink("a1-test.log")
+});
+
+Logger multiLogger = new Logger("MultiTest", new Formatter(), testMultiSink);
+
+multiLogger.Log(LogLevel.INFO, "Testing MultiSink");
 
 //creates a validator object
 ParenthesesValidator validator = new ParenthesesValidator();
@@ -52,7 +62,7 @@ Console.WriteLine("\nTesting WARN and ERROR:");
 
 Logger.SetLevel(LogLevel.INFO);
 
-Logger testLogger = new Logger("TestLogger");
+Logger testLogger = new Logger("TestLogger", new Formatter(), new ConsoleSink());
 
 testLogger.Log(LogLevel.WARN, "Warning message");
 testLogger.Log(LogLevel.ERROR, "Error message");
@@ -128,7 +138,7 @@ alice.Assist();
 //tests reading commands from a file
 Console.WriteLine("\nTesting CommandReader:");
 
-Logger readerLogger = new Logger("CommandReader");
+Logger readerLogger = new Logger("CommandReader", sharedFormatter, sharedSink);
 CommandReader reader = new CommandReader(readerLogger);
 
 string filePath = args.Length > 0 ? args[0] : "LoggingLibrary/shop-monday.txt";

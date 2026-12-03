@@ -1,6 +1,6 @@
 using System;
 
-public class ConsoleSink
+public class ConsoleSink : Sink
 {
     //writes a log message to the console
     public void Write(string line)
