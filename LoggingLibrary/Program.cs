@@ -3,6 +3,93 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
+//runs the car station application
+if (args.Length == 1 && !args[0].StartsWith("--"))
+{
+    try
+    {
+        Config appConfig = Config.Load(args[0]);
+
+        LoggerFactory appLoggerFactory = new LoggerFactory(appConfig);
+        Logger appLogger = appLoggerFactory.Create("Main");
+
+        Stats appStats = new Stats();
+
+        //creates stations from configuration
+        StationFactory appStationFactory = new StationFactory(
+            appStats, appLoggerFactory);
+
+        List<CarStation> appStations =
+            appStationFactory.CreateAll(appConfig);
+
+        //reads input file settings
+        string appInputPath = appConfig.Get("input")
+            ?? throw new ConfigException("Missing input path");
+
+        if (!int.TryParse(appConfig.GetOr("serve.every", "5"),
+            out int appServeEvery) || appServeEvery <= 0)
+        {
+            throw new ConfigException("Invalid serve.every value");
+        }
+
+        //creates the correct car reader
+        CarReader appCarReader = CarReaderFactory.Create(
+            appInputPath, appLoggerFactory.Create("CarReader"));
+
+        List<Car> appCars = appCarReader.ReadAll(appInputPath);
+
+        appStats.SetRejectedCount(appCarReader.RejectedCount);
+
+        //creates the dispatcher
+        Dispatcher appDispatcher = new Dispatcher(
+            appStations,
+            appServeEvery,
+            appLoggerFactory.Create("Dispatcher"));
+
+        //dispatches every valid car
+        foreach (Car appCar in appCars)
+        {
+            try
+            {
+                appDispatcher.Dispatch(appCar);
+            }
+            catch (NoStationException ex)
+            {
+                appStats.RecordUnserved();
+                appLogger.Log(LogLevel.ERROR, ex.Message);
+            }
+        }
+
+        //serves all remaining cars
+        appDispatcher.Finish();
+
+        //prints and logs final statistics
+        string appResult = appStats.ToJson();
+
+        appLogger.Log(LogLevel.INFO, "Final statistics: " +
+            appResult.Replace("\r", "").Replace("\n", ""));
+
+        Console.WriteLine("\nFinal statistics:");
+        Console.WriteLine(appResult);
+    }
+    catch (ConfigException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+    catch (System.IO.IOException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+    catch (System.Text.Json.JsonException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+
+    return;
+}
 //tests stations created from configuration
 if (args.Length == 1 && args[0] == "--station-test")
 {
