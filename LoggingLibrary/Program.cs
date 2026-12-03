@@ -3,6 +3,89 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
+//tests stations created from configuration
+if (args.Length == 1 && args[0] == "--station-test")
+{
+    Config stationConfig = Config.Load("stations.conf");
+    LoggerFactory stationLoggerFactory = new LoggerFactory(stationConfig);
+
+    Stats stationStats = new Stats();
+
+    StationFactory stationFactory = new StationFactory(
+        stationStats, stationLoggerFactory);
+
+    List<CarStation> stations = stationFactory.CreateAll(stationConfig);
+
+    Console.WriteLine("Created stations: " + stations.Count);
+
+    Car testCar = new Car(
+        1, CarType.ELECTRIC, Passengers.PEOPLE, true, 25);
+
+    foreach (CarStation station in stations)
+    {
+        Console.WriteLine(station.Name + " accepts car: "
+            + station.CanServe(testCar));
+    }
+
+    foreach (CarStation station in stations)
+    {
+        if (station.CanServe(testCar) && !station.IsFull())
+        {
+            station.AddCar(testCar);
+            station.ServeCars();
+            break;
+        }
+    }
+
+    Console.WriteLine("Electric cars: " + stationStats.Electric);
+    Console.WriteLine("People dining: " + stationStats.PeopleDining);
+    Console.WriteLine("Consumption: " + stationStats.ElectricConsumption);
+
+    return;
+}
+//tests fueling and dining services
+if (args.Length == 1 && args[0] == "--service-test")
+{
+    Stats serviceStats = new Stats();
+
+    Logger serviceLogger = new Logger(
+        "Services", new PatternFormatter(), new ConsoleSink());
+
+    Refuelable electric = new ElectricStation(serviceStats, serviceLogger);
+    Refuelable gas = new GasStation(serviceStats, serviceLogger);
+
+    Dineable people = new PeopleDinner(serviceStats, serviceLogger);
+    Dineable robots = new RobotDinner(serviceStats, serviceLogger);
+    Dineable noDining = new NoDining();
+
+    Car car1 = new Car(1, CarType.ELECTRIC, Passengers.PEOPLE, true, 25);
+    Car car2 = new Car(2, CarType.GAS, Passengers.ROBOTS, true, 39);
+    Car car3 = new Car(3, CarType.ELECTRIC, Passengers.PEOPLE, false, 16);
+
+    electric.Refuel(car1);
+    people.ServeDinner(car1);
+
+    gas.Refuel(car2);
+    robots.ServeDinner(car2);
+
+    electric.Refuel(car3);
+    noDining.ServeDinner(car3);
+
+    Console.WriteLine("\nTesting compatibility:");
+    Console.WriteLine("Electric accepts GAS: " + electric.Accepts(CarType.GAS));
+    Console.WriteLine("People accepts ROBOTS: " + people.Accepts(Passengers.ROBOTS));
+    Console.WriteLine("NoDining accepts PEOPLE: " + noDining.Accepts(Passengers.PEOPLE));
+
+    Console.WriteLine("\nStatistics:");
+    Console.WriteLine("Electric cars: " + serviceStats.Electric);
+    Console.WriteLine("Gas cars: " + serviceStats.Gas);
+    Console.WriteLine("People dining: " + serviceStats.PeopleDining);
+    Console.WriteLine("Robots dining: " + serviceStats.RobotsDining);
+    Console.WriteLine("Electric consumption: " + serviceStats.ElectricConsumption);
+    Console.WriteLine("Gas consumption: " + serviceStats.GasConsumption);
+
+    return;
+}
 //tests all three queue implementations
 if (args.Length == 1 && args[0] == "--queue-test")
 {

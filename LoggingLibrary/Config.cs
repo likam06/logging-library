@@ -56,4 +56,16 @@ public class Config
     {
         get { return Get(key); }
     }
+
+    //returns all station settings
+    public IEnumerable<KeyValuePair<string, string>> GetStations()
+    {
+        foreach (var entry in values)
+        {
+            if (entry.Key.StartsWith("station."))
+            {
+                yield return entry;
+            }
+        }
+    }
 }
