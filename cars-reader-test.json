@@ -1,0 +1,9 @@
+[
+    {"id":1,"type":"GAS","passengers":"PEOPLE","isDining":true,"consumption":39},
+    {"id":2,"type":"HYDROGEN","passengers":"PEOPLE","isDining":false,"consumption":50},
+    {"id":3,"type":"GAS","passengers":null,"isDining":true,"consumption":20},
+    {"id":4,"type":"GAS","passengers":"ROBOTS","isDining":true,"consumption":-31},
+    {"id":5,"type":"ELECTRIC","passengers":"PEOPLE","isDining":false,"consumption":16},
+    {"id":6,"type":"ELECTRIC","passengers":"PEOPLE","consumption":16},
+    {"id":7,"type":"ELECTRIC","passengers":"PEOPLE","isDining":true,"consumption":"lots"}
+]

@@ -1,45 +1,31 @@
-
 using System;
 
-public class Logger
+public class PatternFormatter : Formatter
 {
-    //stores the logger name
-    private string name;
-
-    //shared settings for all logger objects
-    private static LogLevel level = LogLevel.TRACE;
+    //stores the default format for log messages
     private static string format = "[%t] [%l] [%n]: %m";
 
     //generates random messages
     private static Random random = new Random();
 
-    //initializes a logger with its name
-    public Logger(string name)
+    //stores an individual log pattern
+    private readonly string? configuredPattern;
+
+    public PatternFormatter(string? configuredPattern = null)
     {
-        this.name = name;
+        this.configuredPattern = configuredPattern;
     }
 
-    //changes the minimum level of messages to display
-    public static void SetLevel(LogLevel newLevel)
-    {
-        level = newLevel;
-    }
-
-    //changes the output format
+    //changes the default output format
     public static void SetFormat(string newFormat)
     {
         format = newFormat;
     }
 
-    //writes a message if its level is allowed
-    public void Log(LogLevel messageLevel, string message)
+    //formats a log message
+    public string Format(LogLevel messageLevel, string name, string message)
     {
-        if (messageLevel < level)
-        {
-            return;
-        }
-
-        string output = format;
+        string output = configuredPattern ?? format;
 
         //selects random messages based on the log level
         string[] randomMessages = messageLevel switch
@@ -51,13 +37,12 @@ public class Logger
             _ => new[] { "Log message" }
         };
 
-        //replaces format placeholders with actual values
         output = output.Replace("%t", DateTime.Now.ToString("HH:mm:ss"));
-        output = output.Replace("%m", message);
         output = output.Replace("%n", name);
         output = output.Replace("%l", messageLevel.ToString());
         output = output.Replace("%r", randomMessages[random.Next(randomMessages.Length)]);
+        output = output.Replace("%m", message);
 
-        Console.WriteLine(output);
+        return output;
     }
 }
