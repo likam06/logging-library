@@ -2,6 +2,35 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+
+//tests the logger configuration
+if (args.Length == 2 && args[0] == "--config-test")
+{
+    try
+    {
+        Config configTest = Config.Load(args[1]);
+        LoggerFactory factoryTest = new LoggerFactory(configTest);
+
+        Logger configLogger = factoryTest.Create("ConfigTest");
+
+        configLogger.Log(LogLevel.TRACE, "Testing TRACE level");
+        configLogger.Log(LogLevel.INFO, "Testing INFO level");
+        configLogger.Log(LogLevel.WARN, "Testing WARN level");
+        configLogger.Log(LogLevel.ERROR, "Testing ERROR level");
+    }
+    catch (ConfigException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+    catch (System.IO.IOException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+
+    return;
+}
 //tests console and file logging
 Sink testMultiSink = new MultiSink(new List<Sink>
 {
