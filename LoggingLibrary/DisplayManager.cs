@@ -23,7 +23,7 @@ public class DisplayManager
     public DisplayManager(string name)
     {
         this.name = name;
-        this.logger = new Logger("Manager", new Formatter(), new ConsoleSink());
+        this.logger = new Logger("Manager", new PatternFormatter(), new ConsoleSink());
         logger.Log(LogLevel.TRACE, "Manager " + name + " created");
     }
 

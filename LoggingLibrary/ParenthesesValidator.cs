@@ -4,7 +4,7 @@ using System;
 public class ParenthesesValidator
 {
     //creates a logger for the validator
-private Logger logger = new Logger("Parentheses", new Formatter(), new ConsoleSink());
+private Logger logger = new Logger("Parentheses", new PatternFormatter(), new ConsoleSink());
 
     //checks if parentheses are balanced and correctly ordered
     public bool IsValid(string input)

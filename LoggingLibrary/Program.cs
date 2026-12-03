@@ -9,7 +9,17 @@ Sink testMultiSink = new MultiSink(new List<Sink>
     new FileSink("a1-test.log")
 });
 
-Logger multiLogger = new Logger("MultiTest", new Formatter(), testMultiSink);
+//tests JSON logging
+Logger jsonLogger = new Logger(
+    "JsonTest",
+    new JsonFormatter(),
+    new ConsoleSink()
+);
+
+jsonLogger.Log(LogLevel.INFO, "Testing JSON formatter");
+jsonLogger.Log(LogLevel.ERROR, "Invalid input");
+
+Logger multiLogger = new Logger("MultiTest", new PatternFormatter(), testMultiSink);
 
 multiLogger.Log(LogLevel.INFO, "Testing MultiSink");
 
@@ -38,7 +48,7 @@ foreach (string input in testCases)
 }
 
 //tests random messages
-Formatter.SetFormat("[%t] [%l] [%n]: %r");
+PatternFormatter.SetFormat("[%t] [%l] [%n]: %r");
 
 Console.WriteLine("\nTesting random messages:");
 validator.IsValid("()");
@@ -46,14 +56,14 @@ validator.IsValid("()");
 Console.WriteLine("\nTesting INFO level:");
 
 Logger.SetLevel(LogLevel.INFO);
-Formatter.SetFormat("[%l] [%n]: %m");
+PatternFormatter.SetFormat("[%l] [%n]: %m");
 
 validator.IsValid("()");
 //tests custom log format
 Console.WriteLine("\nTesting custom format:");
 
 Logger.SetLevel(LogLevel.TRACE);
-Formatter.SetFormat("%l - %m");
+PatternFormatter.SetFormat("%l - %m");
 
 validator.IsValid("()");
 
@@ -62,14 +72,14 @@ Console.WriteLine("\nTesting WARN and ERROR:");
 
 Logger.SetLevel(LogLevel.INFO);
 
-Logger testLogger = new Logger("TestLogger", new Formatter(), new ConsoleSink());
+Logger testLogger = new Logger("TestLogger", new PatternFormatter(), new ConsoleSink());
 
 testLogger.Log(LogLevel.WARN, "Warning message");
 testLogger.Log(LogLevel.ERROR, "Error message");
 //tests the formatter separately
 Console.WriteLine("\nTesting Formatter:");
 
-Formatter formatter = new Formatter();
+Formatter formatter = new PatternFormatter();
 
 string formattedMessage = formatter.Format(
     LogLevel.INFO,
@@ -79,7 +89,7 @@ string formattedMessage = formatter.Format(
 
 Console.WriteLine(formattedMessage);
 //tests a custom formatter format
-Formatter.SetFormat("[%l] %n: %m");
+PatternFormatter.SetFormat("[%l] %n: %m");
 
 Console.WriteLine(formatter.Format(
     LogLevel.WARN,
@@ -89,7 +99,7 @@ Console.WriteLine(formatter.Format(
 //tests aggregation with shared objects
 Console.WriteLine("\nTesting Aggregation:");
 
-Formatter sharedFormatter = new Formatter();
+Formatter sharedFormatter = new PatternFormatter();
 ConsoleSink sharedSink = new ConsoleSink();
 
 Logger firstLogger = new Logger("First", sharedFormatter, sharedSink);
@@ -149,7 +159,7 @@ List<Display> shopDisplays = new List<Display>();
 
 
 Logger.SetLevel(LogLevel.TRACE);
-Formatter.SetFormat("[%l] %n: %m");
+PatternFormatter.SetFormat("[%l] %n: %m");
 
 Logger parserLogger = new Logger("Parser", sharedFormatter, sharedSink);
 

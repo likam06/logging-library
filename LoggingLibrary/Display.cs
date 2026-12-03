@@ -26,7 +26,7 @@ public class Display
         this.height = height;
         this.ppi = ppi;
 
-        this.logger = new Logger("Display", new Formatter(), new ConsoleSink());
+        this.logger = new Logger("Display", new PatternFormatter(), new ConsoleSink());
         this.logger.Log(LogLevel.TRACE, model + " created");
     }
 
