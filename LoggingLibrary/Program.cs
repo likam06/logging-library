@@ -3,6 +3,106 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
+//tests all three queue implementations
+if (args.Length == 1 && args[0] == "--queue-test")
+{
+    Queue<int>[] queues =
+    {
+        new CircularQueue<int>(5),
+        new LinkedQueue<int>(),
+        new ArrayQueue<int>()
+    };
+
+    foreach (Queue<int> queue in queues)
+    {
+        Console.WriteLine("\nTesting " + queue.GetType().Name);
+
+        for (int i = 1; i <= 4; i++)
+        {
+            queue.Enqueue(i);
+        }
+
+        Console.WriteLine("Size: " + queue.Size());
+        Console.WriteLine("Removed: " + queue.Dequeue());
+        Console.WriteLine("Removed: " + queue.Dequeue());
+
+        queue.Enqueue(5);
+        queue.Enqueue(6);
+        queue.Enqueue(7);
+
+        Console.WriteLine("Is full: " + queue.IsFull());
+
+        try
+        {
+            if (queue.IsFull())
+            {
+                queue.Enqueue(8);
+            }
+        }
+        catch (QueueFullException ex)
+        {
+            Console.WriteLine("Exception: " + ex.Message);
+        }
+
+        while (!queue.IsEmpty())
+        {
+            Console.WriteLine("Removed: " + queue.Dequeue());
+        }
+
+        Console.WriteLine("Is empty: " + queue.IsEmpty());
+
+        try
+        {
+            queue.Dequeue();
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine("Exception: " + ex.Message);
+        }
+    }
+
+    return;
+}
+//tests reading cars from a configured file
+if (args.Length == 2 && args[0] == "--reader-test")
+{
+    try
+    {
+        Config readerConfig = Config.Load(args[1]);
+        LoggerFactory readerFactory = new LoggerFactory(readerConfig);
+
+        string inputPath = readerConfig.Get("input")
+            ?? throw new ConfigException("Missing input path");
+
+        CarReader carReader = CarReaderFactory.Create(
+            inputPath, readerFactory.Create("CarReader"));
+
+        List<Car> validCars = carReader.ReadAll(inputPath);
+
+        Console.WriteLine("Total: " +
+            (validCars.Count + carReader.RejectedCount));
+
+        Console.WriteLine("Valid: " + validCars.Count);
+        Console.WriteLine("Rejected: " + carReader.RejectedCount);
+    }
+    catch (ConfigException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+    catch (System.IO.IOException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+    catch (System.Text.Json.JsonException ex)
+    {
+        Console.Error.WriteLine("ERROR: " + ex.Message);
+        Environment.ExitCode = 1;
+    }
+
+    return;
+}
 //tests the logger configuration
 if (args.Length == 2 && args[0] == "--config-test")
 {
